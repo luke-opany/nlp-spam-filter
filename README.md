@@ -1,97 +1,68 @@
 # SMS Spam Detection
 
-This project classifies SMS messages as either legitimate (`ham`) or unwanted (`spam`) using natural language processing and machine learning.
+A natural language processing project that classifies SMS messages as legitimate (`ham`) or unwanted (`spam`) using a reproducible scikit-learn pipeline.
 
-The main goal is to show a clear machine learning workflow:
+## Problem
 
-1. Load the SMS message dataset.
-2. Explore the target classes and message text.
-3. Clean and tokenize the text.
-4. Convert messages into numeric features.
-5. Train a text classification model.
-6. Evaluate how well the model separates ham from spam.
+Spam filters need to catch unwanted messages without hiding legitimate ones. Accuracy alone can be misleading because SMS spam datasets are imbalanced: most messages are legitimate, so a weak model can still look accurate if it rarely predicts spam.
 
-## Dataset
+This project builds a text classification pipeline and reports evaluation outputs that make the ham/spam tradeoff visible.
 
-The dataset is [SMSSpamCollection.csv](SMSSpamCollection.csv). It contains 5,572 SMS messages from the SMS Spam Collection dataset.
+## Dataset / Source
 
-| Column | Meaning |
-| --- | --- |
-| `label` | Message class: `ham` or `spam` |
-| `message` | Raw SMS message text |
-
-Class balance:
+The dataset is [SMSSpamCollection.csv](SMSSpamCollection.csv), based on the SMS Spam Collection dataset.
 
 | Class | Messages |
-| --- | ---: |
+|---|---:|
 | `ham` | 4,825 |
 | `spam` | 747 |
 
-The dataset is imbalanced: most messages are legitimate. That matters because a high accuracy score can hide weak spam detection, so the project also reports precision, recall, F1-score, and a confusion matrix.
+| Column | Meaning |
+|---|---|
+| `label` | Message class: `ham` or `spam` |
+| `message` | Raw SMS message text |
+
+## Tech Stack
+
+- Python
+- pandas
+- scikit-learn
+- NLTK
+- Jupyter Notebook
+
+## Architecture / Workflow
+
+```mermaid
+flowchart LR
+    A[SMS dataset] --> B[Text cleaning]
+    B --> C[Bag-of-words vectorization]
+    C --> D[TF-IDF weighting]
+    D --> E[Multinomial Naive Bayes]
+    E --> F[Accuracy, confusion matrix, classification report]
+```
+
+The training script uses:
+
+- Punctuation removal
+- Lowercasing and tokenization
+- English stopword removal with NLTK
+- `CountVectorizer`
+- `TfidfTransformer`
+- `MultinomialNB`
+- Stratified train/test split with `random_state=42`
 
 ## Project Files
 
 | File | Purpose |
-| --- | --- |
-| [nlp.ipynb](nlp.ipynb) | Guided notebook with exploration, preprocessing, training, and evaluation |
-| [train_model.py](train_model.py) | Clean reproducible training script |
-| [SMSSpamCollection.csv](SMSSpamCollection.csv) | SMS dataset used for modeling |
+|---|---|
+| [nlp.ipynb](nlp.ipynb) | Exploratory notebook with EDA, preprocessing, training, and evaluation |
+| [train_model.py](train_model.py) | Reproducible model training script |
+| [SMSSpamCollection.csv](SMSSpamCollection.csv) | SMS dataset |
 | [requirements.txt](requirements.txt) | Python dependencies |
 
-## Notebook Workflow
+## Results / Metrics
 
-The notebook is organized as a guided walkthrough:
-
-1. Import libraries.
-2. Load the dataset with a portable relative path.
-3. Inspect rows, shape, labels, missing values, and duplicates.
-4. Understand the target balance between ham and spam messages.
-5. Explore message length patterns by class.
-6. Define text preprocessing for punctuation and stopwords.
-7. Split the data into training and test sets.
-8. Build a scikit-learn text classification pipeline.
-9. Train and evaluate the model.
-10. Try sample predictions on new SMS messages.
-
-## Quick Start
-
-Create a virtual environment and install dependencies:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Run the reproducible training script:
-
-```bash
-python train_model.py
-```
-
-Or open the notebook:
-
-```bash
-jupyter notebook nlp.ipynb
-```
-
-When using VS Code, select the project virtual environment as the notebook kernel before running cells.
-
-## Modeling Approach
-
-The training script uses a scikit-learn pipeline:
-
-- Removes punctuation from each message.
-- Converts text to lowercase tokens.
-- Removes common English stopwords.
-- Uses `CountVectorizer` to build bag-of-words features.
-- Uses `TfidfTransformer` to weight words by importance.
-- Trains a `MultinomialNB` classifier.
-- Evaluates on a held-out stratified test set.
-
-The test split uses `random_state=42`, so the output is reproducible.
-
-Example output:
+Example output from the training script:
 
 ```text
 SMS Spam Detection Model
@@ -107,10 +78,55 @@ Confusion matrix (labels: ham, spam):
  [  62  162]]
 ```
 
-In beginner-friendly terms, the model is correct about 96% of the time. It is especially conservative about marking messages as spam: when it predicts `spam`, it is very precise, but it still lets some spam messages through. That is a reasonable tradeoff for a spam filter because incorrectly hiding a real message can be more costly than allowing some spam into the inbox.
+The model is conservative about predicting spam. In this run, it avoids false spam flags for legitimate messages but misses some spam messages. That is a reasonable tradeoff when false positives are costly.
 
-## Acknowledgments
+## How to Run
 
-- SMS Spam Collection Dataset from the UCI Machine Learning Repository.
-- scikit-learn for the machine learning pipeline tools.
-- NLTK for English stopword handling.
+1. Clone the repository.
+
+```bash
+git clone https://github.com/LukeOpany/nlp-spam-filter.git
+cd nlp-spam-filter
+```
+
+2. Create and activate a virtual environment.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+3. Install dependencies.
+
+```bash
+pip install -r requirements.txt
+```
+
+4. Run the training script.
+
+```bash
+python train_model.py
+```
+
+5. Open the notebook for the full walkthrough.
+
+```bash
+jupyter notebook nlp.ipynb
+```
+
+## What I Learned / Production Improvements
+
+This project demonstrates:
+
+- Building an NLP classification workflow with scikit-learn.
+- Handling imbalanced classes with metrics beyond accuracy.
+- Packaging notebook work into a reproducible script.
+- Explaining model tradeoffs through a confusion matrix.
+
+Production next steps:
+
+- Add precision, recall, and F1-score to the README after each script run.
+- Save the trained pipeline with `joblib`.
+- Add sample inference for new SMS messages.
+- Add tests for text preprocessing.
+- Compare Naive Bayes with Logistic Regression or Linear SVM.
